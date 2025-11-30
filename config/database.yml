@@ -1,0 +1,29 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  # For details on connection pooling, see Rails configuration guide
+  # https://guides.rubyonrails.org/configuring.html#database-pooling
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+development:
+  <<: *default
+  url: <%= ENV['DATABASE_URL'] %>
+  # database: <%= ENV['DATABASE_NAME'] %>
+  # username: <%= ENV['POSTGRES_USER'] %>
+  # host: <%= ENV['DATABASE_HOST'] %>
+  # password: <%= ENV['DATABASE_PASSWORD'] %>
+
+
+production:
+  primary: &primary_production
+    <<: *default
+    url: <%= ENV['DATABASE_URL'] %>?database=prod_primary
+  cache:
+    <<: *primary_production
+    url: <%= ENV['DATABASE_URL_CACHE'] %>?database=prod_cache
+  queue:
+    <<: *primary_production
+    url: <%= ENV['DATABASE_URL_QUEUE'] %>?database=prod_queue
+  cable:
+    <<: *primary_production
+    url: <%= ENV['DATABASE_URL_CABLE'] %>?database=prod_cable
